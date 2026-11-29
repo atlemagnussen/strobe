@@ -1,5 +1,5 @@
 import ColorPicker from "@thednp/color-picker"
-import style from "@thednp/color-picker/dist/css/color-picker.css?inline"
+import style from "@thednp/color-picker/color-picker.css?inline"
 import { getCurrentConfig, setLightColor } from "@app/stores/configStore"
 
 export class ColorPickerCustomElement extends HTMLElement {

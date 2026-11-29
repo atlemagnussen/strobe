@@ -1,7 +1,7 @@
 import { defineConfig } from "vite"
 import path from "path"
 
-const projectRootDir = path.resolve(__dirname)
+const projectRootDir = import.meta.dirname
 const appSrcPath = path.resolve(projectRootDir, "src")
 const appNodePath = path.resolve(projectRootDir, "node_modules")
 const publicPath = path.resolve(projectRootDir, "public")
@@ -21,7 +21,7 @@ export default defineConfig({
         outDir: buildOutput,  
         sourcemap: true,
         emptyOutDir: true,
-        rollupOptions: {
+        rolldownOptions: {
             output: {
                 entryFileNames: "assets/[name].js",
                 chunkFileNames: "assets/[name].js",

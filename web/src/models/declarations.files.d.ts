@@ -8,7 +8,7 @@ declare module "*.css&inline" {
     export default content;
 }
 
-declare module "@thednp/color-picker/dist/css/color-picker.css?inline" {
+declare module "@thednp/color-picker/color-picker.css?inline" {
     const content: string
     export default content
 }
