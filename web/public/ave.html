@@ -254,10 +254,17 @@
                     this.masterGain = null;
                 }
 
-                start(mode, carrierHz, volume) {
+                // Must be called synchronously inside the click handler (before any await),
+                // otherwise the browser may create the context in the 'suspended' state.
+                unlock(mode, volume) {
                     if (mode === 'none' || volume <= 0) return;
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     this.ctx = new AudioCtx();
+                    this.ctx.resume().catch(() => { });
+                }
+
+                start(mode, carrierHz, volume) {
+                    if (!this.ctx) return;
 
                     this.masterGain = this.ctx.createGain();
                     this.masterGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
@@ -348,16 +355,20 @@
 
                 const cfg = getSessionConfig();
                 const audio = new AudioEntrainer();
+                audio.unlock(cfg.audioMode, cfg.volume);
+                let session = null;
 
                 try {
-                    const session = await navigator.xr.requestSession('immersive-vr');
+                    session = await navigator.xr.requestSession('immersive-vr');
                     const canvas = document.createElement('canvas');
                     const gl = canvas.getContext('webgl', { xrCompatible: true, antialias: false });
-                    await session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+                    session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+                    const refSpace = await session.requestReferenceSpace('local');
 
-                    // Request 72Hz explicitly if supported
-                    if (session.supportedFrameRates && session.supportedFrameRates.includes(72)) {
-                        await session.updateTargetFrameRate(72);
+                    // Request 72Hz explicitly if supported. Not critical, so never fail the session on it.
+                    if (session.supportedFrameRates && session.updateTargetFrameRate &&
+                        Array.from(session.supportedFrameRates).includes(72)) {
+                        try { await session.updateTargetFrameRate(72); } catch (_) { }
                     }
 
                     audio.start(cfg.audioMode, cfg.carrierHz, cfg.volume);
@@ -374,6 +385,9 @@
 
                     const onXRFrame = (time, frame) => {
                         session.requestAnimationFrame(onXRFrame);
+                        // Not used for drawing (the whole view is one color), but query it as
+                        // every WebXR app does; some runtimes treat a frame without a pose as not ready.
+                        frame.getViewerPose(refSpace);
                         if (startTime === null) startTime = time;
                         const elapsedSec = (time - startTime) / 1000;
 
@@ -395,6 +409,8 @@
                     session.requestAnimationFrame(onXRFrame);
                 } catch (err) {
                     audio.stop();
+                    // Do not leave the user stuck in a black immersive session with no frame loop.
+                    if (session) session.end().catch(() => { });
                     statusEl.textContent = `XR Error: ${err.message}`;
                 }
             });
@@ -403,6 +419,7 @@
             flatBtn.addEventListener('click', async () => {
                 const cfg = getSessionConfig();
                 const audio = new AudioEntrainer();
+                audio.unlock(cfg.audioMode, cfg.volume);
                 overlayEl.style.display = 'block';
                 if (overlayEl.requestFullscreen) {
                     try { await overlayEl.requestFullscreen(); } catch (_) { }
