@@ -1,460 +1,474 @@
 <!DOCTYPE html>
 <html lang="en">
 
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Quest 1 OLED WebXR AVE Engine</title>
-        <style>
-            :root {
-                --bg: #0b0d12;
-                --panel: #151923;
-                --border: #262d3d;
-                --text: #e6ebf5;
-                --muted: #8b95aa;
-                --accent: #4f8cff;
-                --danger: #e05252;
-            }
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AVE Engine</title>
+    <style>
+        :root {
+            --bg: #0b0d12;
+            --panel: #151923;
+            --border: #262d3d;
+            --text: #e6ebf5;
+            --muted: #8b95aa;
+            --accent: #4f8cff;
+        }
 
-            * {
-                box-sizing: border-box;
-                font-family: system-ui, -apple-system, sans-serif;
-            }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
 
-            body {
-                margin: 0;
-                background: var(--bg);
-                color: var(--text);
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                min-height: 100vh;
-                padding: 20px;
-            }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
 
-            .card {
-                width: 100%;
-                max-width: 560px;
-                background: var(--panel);
-                border: 1px solid var(--border);
-                border-radius: 14px;
-                padding: 24px;
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            }
+        .card {
+            width: 100%;
+            max-width: 620px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+        }
 
-            h1 {
-                margin: 0 0 6px;
-                font-size: 1.35rem;
-            }
+        h1 { margin: 0 0 6px; font-size: 1.35rem; }
+        p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
 
-            p.sub {
-                margin: 0 0 18px;
-                color: var(--muted);
-                font-size: 0.9rem;
-                line-height: 1.4;
-            }
+        .warning {
+            background: rgba(224, 82, 82, 0.12);
+            border: 1px solid rgba(224, 82, 82, 0.4);
+            color: #f4b8b8;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            margin-bottom: 18px;
+        }
 
-            .warning {
-                background: rgba(224, 82, 82, 0.12);
-                border: 1px solid rgba(224, 82, 82, 0.4);
-                color: #f4b8b8;
-                padding: 10px 12px;
-                border-radius: 8px;
-                font-size: 0.82rem;
-                margin-bottom: 18px;
-            }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
 
-            .grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 14px;
-                margin-bottom: 18px;
-            }
+        label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
 
-            label {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                font-size: 0.85rem;
-                color: var(--muted);
-            }
+        select, input[type="range"] {
+            width: 100%;
+            background: #0e1118;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.95rem;
+        }
 
-            select,
-            input[type="range"] {
-                width: 100%;
-                background: #0e1118;
-                color: var(--text);
-                border: 1px solid var(--border);
-                border-radius: 8px;
-                padding: 8px 10px;
-                font-size: 0.95rem;
-            }
+        .val { color: var(--text); font-weight: 600; float: right; }
 
-            .val {
-                color: var(--text);
-                font-weight: 600;
-                float: right;
-            }
+        .btn-row { display: flex; gap: 12px; }
 
-            .btn-row {
-                display: flex;
-                gap: 12px;
-                margin-top: 10px;
-            }
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
 
-            button {
-                flex: 1;
-                padding: 14px;
-                border: none;
-                border-radius: 10px;
-                font-size: 1rem;
-                font-weight: 600;
-                cursor: pointer;
-                transition: opacity 0.15s;
-            }
+        #xrBtn { background: var(--accent); color: #fff; }
+        #xrBtn:disabled { opacity: 0.4; cursor: default; }
+        #flatBtn { background: var(--border); color: var(--text); }
 
-            button:hover {
-                opacity: 0.9;
-            }
+        #log {
+            margin: 16px 0 0;
+            padding: 10px;
+            height: 220px;
+            overflow-y: auto;
+            background: #07090d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font: 12px/1.45 ui-monospace, monospace;
+            color: #a9b4c8;
+            white-space: pre-wrap;
+        }
 
-            #xrBtn {
-                background: var(--accent);
-                color: #fff;
-            }
+        #overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 9999; cursor: pointer; }
+    </style>
+</head>
 
-            #flatBtn {
-                background: #262d3d;
-                color: var(--text);
-            }
+<body>
+    <div class="card">
+        <h1>WebXR Audio-Visual Entrainment</h1>
+        <p class="sub">Frame-locked full-field strobe with phase-locked binaural / isochronic audio.
+            Close your eyes once the session begins.</p>
 
-            #status {
-                margin-top: 14px;
-                font-size: 0.85rem;
-                color: var(--muted);
-                text-align: center;
-            }
-
-            #fallbackOverlay {
-                display: none;
-                position: fixed;
-                inset: 0;
-                background: #000;
-                z-index: 9999;
-                cursor: pointer;
-            }
-        </style>
-    </head>
-
-    <body>
-        <div class="card">
-            <h1>WebXR Audio-Visual Entrainment</h1>
-            <p class="sub">72 Hz OLED Frame-Locked Strobe + Stereo Binaural / Isochronic Audio. Close your eyes once the
-                session begins.</p>
-
-            <div class="warning">
-                <strong>Photosensitivity Notice:</strong> Do not use if you have a history of epilepsy or light-induced
-                seizures. Press the Oculus/Trigger button or tap screen anytime to exit.
-            </div>
-
-            <div class="grid">
-                <label>
-                    Session Profile
-                    <select id="preset">
-                        <option value="theta_ramp" selected>Alpha → Theta Ramp (12 → 6 Hz, 20m)</option>
-                        <option value="deep_theta">Deep Hypnagogia (9 → 4.5 Hz, 25m)</option>
-                        <option value="alpha_calm">Alpha Stillness (10 Hz steady, 15m)</option>
-                        <option value="quick_test">Quick Calibration Test (12 → 6 Hz, 2m)</option>
-                    </select>
-                </label>
-
-                <label>
-                    Light Color (Closed-Eye)
-                    <select id="color">
-                        <option value="1.0,1.0,1.0" selected>Pure White (Max Phosphenes)</option>
-                        <option value="1.0,0.18,0.05">Warm Red/Orange (Gentle/Night)</option>
-                        <option value="1.0,0.65,0.15">Golden Amber</option>
-                        <option value="0.55,0.25,1.0">Deep Violet</option>
-                    </select>
-                </label>
-
-                <label>
-                    Audio Entrainment Mode
-                    <select id="audioMode">
-                        <option value="both" selected>Binaural + Isochronic Pulse</option>
-                        <option value="binaural">Binaural Beats Only (Headphones)</option>
-                        <option value="isochronic">Isochronic Pulse Only</option>
-                        <option value="none">Visual Strobe Only (Silent)</option>
-                    </select>
-                </label>
-
-                <label>
-                    Carrier Pitch <span class="val" id="carrierVal">136 Hz</span>
-                    <input type="range" id="carrier" min="90" max="240" step="2" value="136" />
-                </label>
-
-                <label>
-                    Light Intensity <span class="val" id="brightVal">85%</span>
-                    <input type="range" id="brightness" min="0.1" max="1.0" step="0.05" value="0.85" />
-                </label>
-
-                <label>
-                    Audio Volume <span class="val" id="volVal">35%</span>
-                    <input type="range" id="volume" min="0.0" max="0.8" step="0.05" value="0.35" />
-                </label>
-            </div>
-
-            <div class="btn-row">
-                <button id="xrBtn">Enter VR Session</button>
-                <button id="flatBtn">2D Fullscreen Fallback</button>
-            </div>
-            <div id="status">Checking WebXR availability...</div>
+        <div class="warning">
+            <strong>Photosensitivity notice:</strong> do not use if you have a history of epilepsy or
+            light-induced seizures. Press the controller trigger to stop at any time.
         </div>
 
-        <div id="fallbackOverlay" title="Click anywhere to stop"></div>
+        <div class="grid">
+            <label>Session profile
+                <select id="preset">
+                    <option value="theta_ramp" selected>Alpha → Theta ramp (12 → 6 Hz, 20 min)</option>
+                    <option value="deep_theta">Deep hypnagogia (9 → 4.5 Hz, 25 min)</option>
+                    <option value="alpha_calm">Alpha stillness (10 Hz steady, 15 min)</option>
+                    <option value="quick_test">Quick test (12 → 6 Hz, 2 min)</option>
+                </select>
+            </label>
+            <label>Light color
+                <select id="color">
+                    <option value="1,1,1" selected>White</option>
+                    <option value="1,0.18,0.05">Warm red / orange</option>
+                    <option value="1,0.65,0.15">Golden amber</option>
+                    <option value="0.55,0.25,1">Deep violet</option>
+                </select>
+            </label>
+            <label>Audio mode
+                <select id="audioMode">
+                    <option value="both" selected>Binaural + isochronic</option>
+                    <option value="binaural">Binaural only (headphones)</option>
+                    <option value="isochronic">Isochronic only</option>
+                    <option value="none">Silent (light only)</option>
+                </select>
+            </label>
+            <label>Carrier pitch <span class="val" id="carrierVal">136 Hz</span>
+                <input type="range" id="carrier" min="90" max="240" step="2" value="136" />
+            </label>
+            <label>Light intensity <span class="val" id="brightVal">85%</span>
+                <input type="range" id="brightness" min="0.1" max="1" step="0.05" value="0.85" />
+            </label>
+            <label>Audio volume <span class="val" id="volVal">35%</span>
+                <input type="range" id="volume" min="0" max="0.8" step="0.05" value="0.35" />
+            </label>
+        </div>
 
-        <script>
-            const PRESETS = {
-                theta_ramp: { startHz: 12.0, endHz: 6.0, durationSec: 20 * 60 },
-                deep_theta: { startHz: 9.0, endHz: 4.5, durationSec: 25 * 60 },
-                alpha_calm: { startHz: 10.0, endHz: 10.0, durationSec: 15 * 60 },
-                quick_test: { startHz: 12.0, endHz: 6.0, durationSec: 2 * 60 }
+        <div class="btn-row">
+            <button id="xrBtn" disabled>Enter VR</button>
+            <button id="flatBtn">2D fullscreen</button>
+        </div>
+
+        <pre id="log"></pre>
+    </div>
+
+    <div id="overlay" title="Click to stop"></div>
+
+    <script>
+        'use strict';
+
+        const PRESETS = {
+            theta_ramp: { startHz: 12, endHz: 6, durationSec: 20 * 60 },
+            deep_theta: { startHz: 9, endHz: 4.5, durationSec: 25 * 60 },
+            alpha_calm: { startHz: 10, endHz: 10, durationSec: 15 * 60 },
+            quick_test: { startHz: 12, endHz: 6, durationSec: 2 * 60 }
+        };
+
+        const $ = id => document.getElementById(id);
+
+        // ---------- Diagnostics log (visible on the page after you take the headset off) ----------
+        const logEl = $('log');
+        const logStart = performance.now();
+        function log(msg) {
+            const t = ((performance.now() - logStart) / 1000).toFixed(1).padStart(6);
+            logEl.textContent += `${t}s  ${msg}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(msg);
+        }
+        window.addEventListener('error', e => log(`ERROR: ${e.message} (line ${e.lineno})`));
+        window.addEventListener('unhandledrejection', e => log(`UNHANDLED: ${(e.reason && e.reason.message) || e.reason}`));
+
+        // ---------- UI ----------
+        const bindVal = (id, valId, fmt) => {
+            const el = $(id);
+            const update = () => { $(valId).textContent = fmt(parseFloat(el.value)); };
+            el.addEventListener('input', update);
+            update();
+        };
+        bindVal('carrier', 'carrierVal', v => `${v} Hz`);
+        bindVal('brightness', 'brightVal', v => `${Math.round(v * 100)}%`);
+        bindVal('volume', 'volVal', v => `${Math.round(v * 100)}%`);
+
+        function getConfig() {
+            const brightness = parseFloat($('brightness').value);
+            return {
+                ...PRESETS[$('preset').value],
+                rgb: $('color').value.split(',').map(c => Number(c) * brightness),
+                audioMode: $('audioMode').value,
+                carrierHz: parseFloat($('carrier').value),
+                volume: parseFloat($('volume').value)
             };
+        }
 
-            const xrBtn = document.getElementById('xrBtn');
-            const flatBtn = document.getElementById('flatBtn');
-            const statusEl = document.getElementById('status');
-            const overlayEl = document.getElementById('fallbackOverlay');
+        // ---------- Entrainment math ----------
+        // Phase (in cycles) of a linear frequency ramp startHz -> endHz over durationSec, at time t.
+        // This is the exact integral of the frequency. A Web Audio oscillator driven by
+        // linearRampToValueAtTime produces the same phase, so light and sound share one phase.
+        function chirpPhase(cfg, t) {
+            const D = cfg.durationSec;
+            const k = (cfg.endHz - cfg.startHz) / D;
+            const tc = Math.min(t, D);
+            return cfg.startHz * tc + 0.5 * k * tc * tc + cfg.endHz * Math.max(0, t - D);
+        }
+        const chirpHz = (cfg, t) => cfg.startHz + (cfg.endHz - cfg.startHz) * Math.min(1, t / cfg.durationSec);
+        // 50% duty cycle. Same polarity as an OscillatorNode 'square' (high during the first half cycle).
+        const isOnAt = (cfg, t) => {
+            const p = chirpPhase(cfg, t);
+            return p - Math.floor(p) < 0.5 ? 1 : 0;
+        };
 
-            const carrierInput = document.getElementById('carrier');
-            const brightInput = document.getElementById('brightness');
-            const volInput = document.getElementById('volume');
+        // ---------- Audio engine ----------
+        // The whole session is scheduled on the audio clock at start. Nothing is updated per frame,
+        // so audio is immune to frame drops and main-thread stalls.
+        class AudioEngine {
+            // Call synchronously inside the click handler, before any await (autoplay policy).
+            unlock(cfg) {
+                if (cfg.audioMode === 'none' || cfg.volume <= 0) return;
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                this.ctx.resume().catch(() => { });
+            }
 
-            carrierInput.oninput = () => document.getElementById('carrierVal').textContent = `${carrierInput.value} Hz`;
-            brightInput.oninput = () => document.getElementById('brightVal').textContent = `${Math.round(brightInput.value * 100)}%`;
-            volInput.oninput = () => document.getElementById('volVal').textContent = `${Math.round(volInput.value * 100)}%`;
+            get active() { return !!this.ctx; }
 
-            // Check WebXR support
-            if (navigator.xr) {
-                navigator.xr.isSessionSupported('immersive-vr').then(supported => {
-                    statusEl.textContent = supported
-                        ? 'WebXR immersive-vr ready (Quest OLED true-black mode).'
-                        : 'WebXR unsupported in this browser — use 2D Fullscreen Fallback or open via HTTPS/localhost.';
+            start(cfg) {
+                const ctx = this.ctx;
+                const T0 = ctx.currentTime + 0.15;
+                const T1 = T0 + cfg.durationSec;
+                const mode = cfg.audioMode;
+                this.T0 = T0;
+
+                const master = ctx.createGain();
+                master.gain.setValueAtTime(0.0001, T0);
+                master.gain.exponentialRampToValueAtTime(cfg.volume, T0 + 2);
+                master.gain.setValueAtTime(cfg.volume, T1 - 2);
+                master.gain.exponentialRampToValueAtTime(0.0001, T1);
+                master.connect(ctx.destination);
+
+                const iso = ctx.createGain();
+                iso.connect(master);
+                const merger = ctx.createChannelMerger(2);
+                merger.connect(iso);
+
+                // Binaural: left = carrier - beat/2, right = carrier + beat/2, beat ramps with the session.
+                const binaural = mode === 'binaural' || mode === 'both';
+                const offset = hz => (binaural ? hz / 2 : 0);
+                [-1, 1].forEach((sign, channel) => {
+                    const osc = ctx.createOscillator();
+                    osc.frequency.setValueAtTime(cfg.carrierHz + sign * offset(cfg.startHz), T0);
+                    osc.frequency.linearRampToValueAtTime(cfg.carrierHz + sign * offset(cfg.endHz), T1);
+                    osc.connect(merger, 0, channel);
+                    osc.start(T0);
+                    osc.stop(T1 + 0.1);
                 });
-            } else {
-                statusEl.textContent = 'navigator.xr unavailable (requires HTTPS or localhost). Use 2D Fallback or serve securely.';
+
+                // Isochronic: a square LFO with the same ramp as the light, smoothed (~2 ms edges)
+                // to avoid clicks, modulates the gain between 0.15 and 1.0.
+                if (mode === 'isochronic' || mode === 'both') {
+                    iso.gain.value = 0.575;
+                    const lfo = ctx.createOscillator();
+                    lfo.type = 'square';
+                    lfo.frequency.setValueAtTime(cfg.startHz, T0);
+                    lfo.frequency.linearRampToValueAtTime(cfg.endHz, T1);
+                    const smooth = ctx.createBiquadFilter();
+                    smooth.type = 'lowpass';
+                    smooth.frequency.value = 120;
+                    const depth = ctx.createGain();
+                    depth.gain.value = 0.425;
+                    lfo.connect(smooth).connect(depth).connect(iso.gain);
+                    lfo.start(T0);
+                    lfo.stop(T1 + 0.1);
+                }
+
+                log(`Audio: ${mode}, ${ctx.sampleRate} Hz, state=${ctx.state}, ` +
+                    `latency=${(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000).toFixed(0)} ms`);
             }
 
-            // --- Web Audio Engine ---
-            class AudioEntrainer {
-                constructor() {
+            // Session time (s) of the sound that is reaching the ears at performance time perfMs.
+            // getOutputTimestamp already accounts for output latency.
+            heardTime(perfMs) {
+                const ts = this.ctx.getOutputTimestamp ? this.ctx.getOutputTimestamp() : null;
+                if (ts && ts.performanceTime > 0) {
+                    return ts.contextTime + (perfMs - ts.performanceTime) / 1000 - this.T0;
+                }
+                return this.ctx.currentTime - (this.ctx.outputLatency || 0) - this.T0;
+            }
+
+            stop() {
+                if (this.ctx) {
+                    this.ctx.close().catch(() => { });
                     this.ctx = null;
-                    this.oscL = null;
-                    this.oscR = null;
-                    this.isoGain = null;
-                    this.masterGain = null;
-                }
-
-                // Must be called synchronously inside the click handler (before any await),
-                // otherwise the browser may create the context in the 'suspended' state.
-                unlock(mode, volume) {
-                    if (mode === 'none' || volume <= 0) return;
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    this.ctx = new AudioCtx();
-                    this.ctx.resume().catch(() => { });
-                }
-
-                start(mode, carrierHz, volume) {
-                    if (!this.ctx) return;
-
-                    this.masterGain = this.ctx.createGain();
-                    this.masterGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
-                    this.masterGain.gain.exponentialRampToValueAtTime(volume, this.ctx.currentTime + 2.0);
-
-                    this.isoGain = this.ctx.createGain();
-                    this.isoGain.gain.value = 1.0;
-                    this.isoGain.connect(this.masterGain);
-                    this.masterGain.connect(this.ctx.destination);
-
-                    const merger = this.ctx.createChannelMerger(2);
-                    merger.connect(this.isoGain);
-
-                    this.oscL = this.ctx.createOscillator();
-                    this.oscR = this.ctx.createOscillator();
-                    this.oscL.type = 'sine';
-                    this.oscR.type = 'sine';
-                    this.oscL.frequency.value = carrierHz;
-                    this.oscR.frequency.value = carrierHz;
-
-                    this.oscL.connect(merger, 0, 0);
-                    this.oscR.connect(merger, 0, 1);
-
-                    this.oscL.start();
-                    this.oscR.start();
-                }
-
-                update(mode, carrierHz, targetHz, pulseLevel) {
-                    if (!this.ctx) return;
-                    const now = this.ctx.currentTime;
-                    if (mode === 'binaural' || mode === 'both') {
-                        this.oscL.frequency.setTargetAtTime(carrierHz - targetHz / 2, now, 0.05);
-                        this.oscR.frequency.setTargetAtTime(carrierHz + targetHz / 2, now, 0.05);
-                    } else {
-                        this.oscL.frequency.setTargetAtTime(carrierHz, now, 0.05);
-                        this.oscR.frequency.setTargetAtTime(carrierHz, now, 0.05);
-                    }
-
-                    if (mode === 'isochronic' || mode === 'both') {
-                        // Smooth pulse envelope synced directly to the visual strobe phase
-                        const amp = 0.15 + 0.85 * pulseLevel;
-                        this.isoGain.gain.setTargetAtTime(amp, now, 0.008);
-                    } else {
-                        this.isoGain.gain.setTargetAtTime(1.0, now, 0.02);
-                    }
-                }
-
-                stop() {
-                    if (this.ctx) {
-                        this.ctx.close();
-                        this.ctx = null;
-                    }
                 }
             }
+        }
 
-            function getSessionConfig() {
-                const preset = PRESETS[document.getElementById('preset').value];
-                const rgb = document.getElementById('color').value.split(',').map(Number);
-                const brightness = parseFloat(brightInput.value);
-                return {
-                    ...preset,
-                    rgb: rgb.map(c => c * brightness),
-                    audioMode: document.getElementById('audioMode').value,
-                    carrierHz: parseFloat(carrierInput.value),
-                    volume: parseFloat(volInput.value)
-                };
-            }
+        // Session clock: audio clock if audio is on (keeps light locked to sound), else performance time.
+        function makeClock(audio) {
+            if (audio.active) return perfMs => audio.heardTime(perfMs);
+            let perfStart = null;
+            return perfMs => {
+                if (perfStart === null) perfStart = perfMs;
+                return (perfMs - perfStart) / 1000;
+            };
+        }
 
-            // Compute instantaneous frequency & 50% duty-cycle square/raised-cosine pulse
-            function evaluateEntrainment(elapsedSec, cfg, state) {
-                const progress = Math.min(1.0, elapsedSec / cfg.durationSec);
-                const currentHz = cfg.startHz + (cfg.endHz - cfg.startHz) * progress;
-                const dt = elapsedSec - state.lastSec;
-                state.lastSec = elapsedSec;
-                state.phase = (state.phase + currentHz * dt) % 1.0;
+        // Logs measured frame rate and current frequency every 10 s.
+        function makeStats(label) {
+            let frames = 0, windowFrames = 0, windowStart = null;
+            return {
+                get frames() { return frames; },
+                tick(perfMs, cfg, t) {
+                    frames++;
+                    windowFrames++;
+                    if (windowStart === null) windowStart = perfMs;
+                    if (perfMs - windowStart >= 10000) {
+                        const fps = windowFrames / ((perfMs - windowStart) / 1000);
+                        log(`${label} t=${t.toFixed(0)}s  ${chirpHz(cfg, t).toFixed(2)} Hz  ${fps.toFixed(1)} fps`);
+                        windowFrames = 0;
+                        windowStart = perfMs;
+                    }
+                }
+            };
+        }
 
-                // Crisp 50% duty-cycle strobe with slight 4ms edge softening to prevent harsh visual tearing
-                const isOn = state.phase < 0.5 ? 1.0 : 0.0;
-                return { currentHz, isOn, done: elapsedSec >= cfg.durationSec };
-            }
+        // ---------- WebXR ----------
+        log(`UA: ${navigator.userAgent}`);
+        if (!window.isSecureContext) {
+            log('Not a secure context: WebXR needs HTTPS or localhost.');
+        } else if (!navigator.xr) {
+            log('navigator.xr missing: this browser has no WebXR.');
+        } else {
+            navigator.xr.isSessionSupported('immersive-vr')
+                .then(ok => {
+                    log(`immersive-vr supported: ${ok}`);
+                    $('xrBtn').disabled = !ok;
+                })
+                .catch(err => log(`isSessionSupported failed: ${err.message}`));
+        }
 
-            // --- WebXR Immersive VR Mode (OLED True Black) ---
-            xrBtn.addEventListener('click', async () => {
-                if (!navigator.xr) {
-                    statusEl.textContent = 'WebXR requires HTTPS or localhost. Try 2D Fallback or serve over HTTPS/ADB.';
-                    return;
+        $('xrBtn').addEventListener('click', async () => {
+            const cfg = getConfig();
+            const audio = new AudioEngine();
+            audio.unlock(cfg); // before any await
+            let session = null;
+
+            try {
+                log('Requesting immersive-vr session...');
+                session = await navigator.xr.requestSession('immersive-vr');
+                const s = session;
+                log(`Session started. blend=${s.environmentBlendMode}, frameRate=${s.frameRate}, ` +
+                    `supportedFrameRates=${s.supportedFrameRates ? Array.from(s.supportedFrameRates).join('/') : 'n/a'}`);
+
+                const stats = makeStats('VR');
+                s.addEventListener('end', () => {
+                    audio.stop();
+                    log(`Session ended after ${stats.frames} frames.`);
+                });
+                s.addEventListener('visibilitychange', () => log(`Visibility: ${s.visibilityState}`));
+                s.addEventListener('select', () => { log('Trigger pressed: stopping.'); s.end().catch(() => { }); });
+
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl', { xrCompatible: true, alpha: false, antialias: false, depth: false });
+                if (!gl) throw new Error('Could not create a WebGL context.');
+                const layer = new XRWebGLLayer(s, gl, { antialias: false, depth: false });
+                s.updateRenderState({ baseLayer: layer });
+                log(`Layer ${layer.framebufferWidth}x${layer.framebufferHeight}`);
+
+                // IMPORTANT: start the frame loop before awaiting anything else on the session.
+                // Some promises (e.g. updateTargetFrameRate) only resolve while frames are running,
+                // so awaiting them first deadlocks: the headset shows its loading spinner forever.
+                let refSpace = null;
+                s.requestReferenceSpace('local')
+                    .then(rs => { refSpace = rs; log('Reference space ready.'); })
+                    .catch(err => log(`requestReferenceSpace failed: ${err.message}`));
+
+                if (s.updateTargetFrameRate && s.supportedFrameRates &&
+                    Array.from(s.supportedFrameRates).includes(72)) {
+                    s.updateTargetFrameRate(72)
+                        .then(() => log(`Frame rate now ${s.frameRate} Hz.`))
+                        .catch(err => log(`updateTargetFrameRate(72) failed: ${err.message}`));
                 }
 
-                const cfg = getSessionConfig();
-                const audio = new AudioEntrainer();
-                audio.unlock(cfg.audioMode, cfg.volume);
-                let session = null;
+                if (audio.active) audio.start(cfg);
+                const clock = makeClock(audio);
+                let base = null;
 
-                try {
-                    session = await navigator.xr.requestSession('immersive-vr');
-                    const canvas = document.createElement('canvas');
-                    const gl = canvas.getContext('webgl', { xrCompatible: true, antialias: false });
-                    session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
-                    const refSpace = await session.requestReferenceSpace('local');
+                setTimeout(() => {
+                    if (stats.frames === 0) log('WATCHDOG: no XR frame after 5 s. The headset is not running the frame loop.');
+                }, 5000);
 
-                    // Request 72Hz explicitly if supported. Not critical, so never fail the session on it.
-                    if (session.supportedFrameRates && session.updateTargetFrameRate &&
-                        Array.from(session.supportedFrameRates).includes(72)) {
-                        try { await session.updateTargetFrameRate(72); } catch (_) { }
-                    }
+                const onFrame = (time, frame) => {
+                    s.requestAnimationFrame(onFrame);
+                    if (refSpace) frame.getViewerPose(refSpace);
+                    const fps = s.frameRate || 72; // Quest 1 runs at 72 Hz
 
-                    audio.start(cfg.audioMode, cfg.carrierHz, cfg.volume);
-                    let startTime = null;
-                    const state = { phase: 0, lastSec: 0 };
-
-                    session.addEventListener('end', () => {
-                        audio.stop();
-                        statusEl.textContent = 'VR session ended.';
-                    });
-
-                    // Allow controller trigger squeeze to end early
-                    session.addEventListener('select', () => session.end());
-
-                    const onXRFrame = (time, frame) => {
-                        session.requestAnimationFrame(onXRFrame);
-                        // Not used for drawing (the whole view is one color), but query it as
-                        // every WebXR app does; some runtimes treat a frame without a pose as not ready.
-                        frame.getViewerPose(refSpace);
-                        if (startTime === null) startTime = time;
-                        const elapsedSec = (time - startTime) / 1000;
-
-                        const { currentHz, isOn, done } = evaluateEntrainment(elapsedSec, cfg, state);
-                        if (done) {
-                            session.end();
+                    // Snap time to the display frame grid, so 12 Hz is exactly 3 frames on / 3 off.
+                    const raw = clock(time);
+                    let on = 0;
+                    let t = 0;
+                    if (raw >= 0) { // audio starts 150 ms after scheduling: stay dark until then
+                        if (base === null) base = raw;
+                        t = base + Math.round((raw - base) * fps) / fps;
+                        if (t >= cfg.durationSec) {
+                            log('Session complete.');
+                            s.end().catch(() => { });
                             return;
                         }
+                        on = isOnAt(cfg, t);
+                    }
 
-                        audio.update(cfg.audioMode, cfg.carrierHz, currentHz, isOn);
+                    gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+                    gl.clearColor(cfg.rgb[0] * on, cfg.rgb[1] * on, cfg.rgb[2] * on, 1);
+                    gl.clear(gl.COLOR_BUFFER_BIT);
 
-                        const layer = session.renderState.baseLayer;
-                        gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
-                        // True #000000 turns Quest 1 OLED pixels completely off during dark phase
-                        gl.clearColor(cfg.rgb[0] * isOn, cfg.rgb[1] * isOn, cfg.rgb[2] * isOn, 1.0);
-                        gl.clear(gl.COLOR_BUFFER_BIT);
-                    };
-
-                    session.requestAnimationFrame(onXRFrame);
-                } catch (err) {
-                    audio.stop();
-                    // Do not leave the user stuck in a black immersive session with no frame loop.
-                    if (session) session.end().catch(() => { });
-                    statusEl.textContent = `XR Error: ${err.message}`;
-                }
-            });
-
-            // --- 2D Fullscreen Fallback ---
-            flatBtn.addEventListener('click', async () => {
-                const cfg = getSessionConfig();
-                const audio = new AudioEntrainer();
-                audio.unlock(cfg.audioMode, cfg.volume);
-                overlayEl.style.display = 'block';
-                if (overlayEl.requestFullscreen) {
-                    try { await overlayEl.requestFullscreen(); } catch (_) { }
-                }
-
-                audio.start(cfg.audioMode, cfg.carrierHz, cfg.volume);
-                let startTime = null;
-                let running = true;
-                const state = { phase: 0, lastSec: 0 };
-
-                const stopFlat = () => {
-                    running = false;
-                    audio.stop();
-                    overlayEl.style.display = 'none';
-                    if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
+                    if (stats.frames === 0) log(`First XR frame rendered (frame-locking to ${fps} Hz).`);
+                    stats.tick(time, cfg, t);
                 };
-                overlayEl.onclick = stopFlat;
+                s.requestAnimationFrame(onFrame);
+            } catch (err) {
+                log(`XR error: ${err.name}: ${err.message}`);
+                audio.stop();
+                if (session) session.end().catch(() => { });
+            }
+        });
 
-                const loop = (time) => {
-                    if (!running) return;
-                    if (startTime === null) startTime = time;
-                    const elapsedSec = (time - startTime) / 1000;
-                    const { currentHz, isOn, done } = evaluateEntrainment(elapsedSec, cfg, state);
-                    if (done) return stopFlat();
+        // ---------- 2D fullscreen fallback ----------
+        $('flatBtn').addEventListener('click', async () => {
+            const cfg = getConfig();
+            const audio = new AudioEngine();
+            audio.unlock(cfg); // before any await
+            const overlay = $('overlay');
+            overlay.style.display = 'block';
+            try { await overlay.requestFullscreen(); } catch (_) { }
 
-                    audio.update(cfg.audioMode, cfg.carrierHz, currentHz, isOn);
-                    const r = Math.round(cfg.rgb[0] * isOn * 255);
-                    const g = Math.round(cfg.rgb[1] * isOn * 255);
-                    const b = Math.round(cfg.rgb[2] * isOn * 255);
-                    overlayEl.style.backgroundColor = `rgb(${r},${g},${b})`;
-                    requestAnimationFrame(loop);
-                };
+            if (audio.active) audio.start(cfg);
+            const clock = makeClock(audio);
+            const stats = makeStats('2D');
+            let running = true;
+            log('2D session started.');
+
+            const stop = () => {
+                if (!running) return;
+                running = false;
+                audio.stop();
+                overlay.style.display = 'none';
+                if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
+                log(`2D session ended after ${stats.frames} frames.`);
+            };
+            overlay.onclick = stop;
+
+            const loop = time => {
+                if (!running) return;
+                const t = clock(time);
+                if (t >= cfg.durationSec) return stop();
+                const on = t >= 0 ? isOnAt(cfg, t) : 0;
+                const [r, g, b] = cfg.rgb.map(c => Math.round(c * on * 255));
+                overlay.style.backgroundColor = `rgb(${r},${g},${b})`;
+                stats.tick(time, cfg, Math.max(0, t));
                 requestAnimationFrame(loop);
-            });
-        </script>
-    </body>
+            };
+            requestAnimationFrame(loop);
+        });
+    </script>
+</body>
 
 </html>
