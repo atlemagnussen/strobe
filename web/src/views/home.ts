@@ -28,13 +28,10 @@ export class HomeView extends LitElement {
                 <section>
                     <h2>Welcome</h2>
                     <p>
-                        <a href="xr">Try the VR version for headsets</a>
-                    </p>
-                    <p>
                         <a href="canvas">Try the Canvas version for screens</a>
                     </p>
                     <p>
-                        <a href="/ave.html">Try AVE</a>
+                        <a href="/ave.html" data-router-slot="disabled">Try AVE</a>
                     </p>
                 </section>
             </article>

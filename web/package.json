@@ -14,10 +14,9 @@
     "start": "vite",
     "build:vite": "tsc && vite build",
     "build:watch": "tsc && vite build --watch",
-    "build": "npm run build:vite && npm run copy",
+    "build": "npm run build:vite",
     "run": "npm run build && npm run serve",
     "serve": "serve dist",
-    "copy": "cp -r node_modules/three public",
     "deploy:firebase": "firebase deploy --only hosting:atle-xr",
     "deploy": "npm run build && npm run deploy:firebase"
   },
@@ -28,7 +27,6 @@
   "license": "ISC",
   "devDependencies": {
     "@types/node": "^24.19.4",
-    "@types/three": "^0.187.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
   },
@@ -36,7 +34,6 @@
     "@thednp/color-picker": "^2.0.4",
     "lit": "^3.3.3",
     "router-slot": "^1.5.5",
-    "rxjs": "^7.8.2",
-    "three": "^0.187.0"
+    "rxjs": "^7.8.2"
   }
 }
