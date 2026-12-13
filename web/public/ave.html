@@ -337,11 +337,12 @@
         } else if (!navigator.xr) {
             log('navigator.xr missing: this browser has no WebXR.');
         } else {
+            // Info only: do not gate the button on this. Emulators (Immersive Web Emulator)
+            // can replace navigator.xr after this script runs, so the early answer can be stale.
+            // The click handler reads navigator.xr fresh and logs any requestSession error.
+            $('xrBtn').disabled = false;
             navigator.xr.isSessionSupported('immersive-vr')
-                .then(ok => {
-                    log(`immersive-vr supported: ${ok}`);
-                    $('xrBtn').disabled = !ok;
-                })
+                .then(ok => log(`immersive-vr supported (at load): ${ok}`))
                 .catch(err => log(`isSessionSupported failed: ${err.message}`));
         }
 
